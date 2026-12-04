@@ -95,6 +95,13 @@ gnokey maketx call -pkgpath "$PKG" -func RevealAnswer -args 1 -args 1 -args demo
 gnokey maketx call -pkgpath "$PKG" -func ClaimPoints -args 1 -args 1 -args alice-salt -gas-fee 200000ugnot -gas-wanted 20000000 -broadcast $R tavern
 ```
 
+## Live on Onyx testnet
+
+- Realm: https://onyx.testnets.gno.land/r/g1wr2vef4r0grmzpxhepnzwutg9eeaacv2rxavxr/taverntrivia
+- Deploy tx: `DCF0d3cpb98ZpcUd358l+Izplo6L9gglsV8ikXh86GE=` (block 1,610,642)
+- "Opening Season" (season 1): 10 GNOT pot, 2026-12-04 → 2026-12-17, tx `l6I9UqGHWDdpW+ndLypT+aaSFDTgx920Bq0Svy1eOFA=`
+- Demo questions Q1–Q3 run 2026-12-04 → 2026-12-06 (public salts, see above); production questions Q6–Q19 run 2026-12-08 → 2026-12-21.
+
 ## Deploy to Onyx testnet
 
 ```bash
