@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tavern Trivia — commit helper</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input, select { width: 100%; padding: .5rem; margin-top: .25rem; box-sizing: border-box; }
+  code, pre { background: #f4f4f4; padding: .2rem .4rem; border-radius: 4px; word-break: break-all; }
+  pre { padding: .75rem; white-space: pre-wrap; }
+  button { margin-top: 1rem; padding: .6rem 1rem; cursor: pointer; }
+  .note { color: #555; font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>🍺 Tavern Trivia — commit helper</h1>
+<p>Compute your answer commitment locally (nothing leaves your browser), then
+paste it into the realm's <strong>Actions</strong> tab on gnoweb, or run the
+<code>gnokey</code> command below.</p>
+
+<label>Question id
+  <input id="qid" type="number" value="1" min="1" />
+</label>
+<label>Your answer index (0–3)
+  <select id="idx">
+    <option value="0">0</option>
+    <option value="1" selected>1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+  </select>
+</label>
+<label>Your salt (keep it until claim time)
+  <input id="salt" type="text" placeholder="e.g. my-secret-salt" />
+</label>
+<button id="gen">Generate random salt</button>
+<button id="calc">Compute commitment</button>
+
+<p><strong>Commitment:</strong> <code id="out">—</code></p>
+<pre id="cmd"></pre>
+<p class="note">Commitment = hex(sha256("index:salt")). After the reveal, claim with
+<code>ClaimPoints(qid, index, salt)</code>. Losing the salt forfeits that day's points.</p>
+
+<script>
+const PKG = "gno.land/r/g1wr2vef4r0grmzpxhepnzwutg9eeaacv2rxavxr/taverntrivia";
+async function sha256hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+document.getElementById("gen").onclick = () => {
+  const a = new Uint8Array(12); crypto.getRandomValues(a);
+  document.getElementById("salt").value = [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+};
+document.getElementById("calc").onclick = async () => {
+  const qid = document.getElementById("qid").value;
+  const idx = document.getElementById("idx").value;
+  const salt = document.getElementById("salt").value;
+  if (!salt) { alert("Set a salt first (or generate one)."); return; }
+  const h = await sha256hex(idx + ":" + salt);
+  document.getElementById("out").textContent = h;
+  document.getElementById("cmd").textContent =
+`gnokey maketx call -pkgpath "${PKG}" -func CommitAnswer \\
+  -args ${qid} -args ${h} \\
+  -gas-fee 200000ugnot -gas-wanted 20000000 -broadcast \\
+  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>`;
+};
+</script>
+</body>
+</html>
